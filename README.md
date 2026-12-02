@@ -2,7 +2,7 @@
 
 متجر فحفحه للعطور السودانية — خمرة ودلكة وبخور وصندلية وكركار وودك.
 
-- المتجر: https://2012m3m8-eng.github.io/fahfaha/store.html
-- لوحة التحكم: https://2012m3m8-eng.github.io/fahfaha/admin.html
+- المتجر: https://2012m3m8-eng.github.io/-/store.html
+- لوحة التحكم: https://2012m3m8-eng.github.io/-/admin.html
 
 المنتجات والطلبات والمخزون محفوظة في قاعدة البيانات (Supabase) وتُدار من لوحة التحكم؛ هذا المستودع يحتوي ملفات الموقع فقط.

@@ -1,8 +1,8 @@
 حزمة تطبيق المتجر — فحفحه
 ================================
 المتجر منشور على GitHub Pages:
-   المتجر:        https://2012m3m8-eng.github.io/fahfaha/store.html
-   لوحة التحكم:   https://2012m3m8-eng.github.io/fahfaha/admin.html
+   المتجر:        https://2012m3m8-eng.github.io/-/store.html
+   لوحة التحكم:   https://2012m3m8-eng.github.io/-/admin.html
 
 إخراج تطبيق أندرويد (APK):
 1) افتح https://www.pwabuilder.com والصق رابط المتجر أعلاه ثم Start.
@@ -15,8 +15,8 @@
 Store app kit — Fahfaha
 ================================
 The store is live on GitHub Pages:
-   Store:        https://2012m3m8-eng.github.io/fahfaha/store.html
-   Admin panel:  https://2012m3m8-eng.github.io/fahfaha/admin.html
+   Store:        https://2012m3m8-eng.github.io/-/store.html
+   Admin panel:  https://2012m3m8-eng.github.io/-/admin.html
 
 Android app (APK):
 1) Open https://www.pwabuilder.com, paste the store link above and press Start.
