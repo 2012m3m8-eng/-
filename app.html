@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#6E2C44">
+<title>فحفحه — المتجر ولوحة التحكم</title>
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="فحفحه">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --plum:#6E2C44;
+  --plum-deep:#55202F;
+  --blush:#FFF8FA;
+  --white:#FFFFFF;
+  --dim:rgba(255,255,255,.82);
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{height:100%;margin:0}
+body{
+  display:flex;flex-direction:column;
+  font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  background:var(--blush);color:var(--plum);
+}
+.bar{
+  flex:0 0 auto;
+  display:flex;align-items:center;gap:12px;
+  padding:8px 14px;padding-top:max(8px, env(safe-area-inset-top));
+  background:var(--plum);color:var(--white);
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;margin-inline-end:auto}
+.brand img{width:34px;height:34px;border-radius:9px;background:var(--white);object-fit:cover}
+.brand b{font-size:1.05rem;font-weight:800;white-space:nowrap}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--plum-deep)}
+.tab{
+  appearance:none;border:0;cursor:pointer;
+  min-height:40px;padding:0 18px;border-radius:999px;
+  font:inherit;font-size:.95rem;font-weight:700;
+  background:transparent;color:var(--dim);
+}
+.tab[aria-selected="true"]{background:var(--white);color:var(--plum)}
+.tab:hover:not([aria-selected="true"]){color:var(--white)}
+.tool{
+  appearance:none;border:0;cursor:pointer;
+  min-width:40px;min-height:40px;padding:0 12px;border-radius:999px;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  font:inherit;font-size:.88rem;font-weight:700;
+  background:transparent;color:var(--white);
+}
+.tool:hover{background:var(--plum-deep)}
+.tool svg{width:20px;height:20px}
+.tool--install{background:var(--white);color:var(--plum)}
+.tool--install:hover{background:var(--blush)}
+.tab:focus-visible,.tool:focus-visible{outline:3px solid #FFD6E2;outline-offset:2px}
+.panes{flex:1 1 auto;position:relative;min-height:0}
+.panes iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--blush)}
+.panes iframe[hidden]{display:none}
+@media (max-width:560px){
+  .bar{flex-wrap:wrap;gap:8px;padding-inline:10px}
+  .tabs{order:3;flex:1 0 100%}
+  .tab{flex:1;padding:0 10px}
+  .tool .tool__label{display:none}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><img src="icon-192.png" alt=""><b>فحفحه</b></div>
+  <div class="tabs" role="tablist" aria-label="أقسام التطبيق">
+    <button type="button" class="tab" role="tab" id="tab-store" aria-controls="pane-store" aria-selected="true" data-pane="store">المتجر</button>
+    <button type="button" class="tab" role="tab" id="tab-admin" aria-controls="pane-admin" aria-selected="false" tabindex="-1" data-pane="admin">لوحة التحكم</button>
+  </div>
+  <button type="button" class="tool tool--install" id="installBtn" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="tool__label">ثبّت على سطح المكتب</span>
+  </button>
+  <button type="button" class="tool" id="reloadBtn" aria-label="تحديث الصفحة" title="تحديث الصفحة">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
+  </button>
+</header>
+<main class="panes">
+  <iframe id="pane-store" role="tabpanel" aria-labelledby="tab-store" title="المتجر" allow="clipboard-write; web-share; fullscreen"></iframe>
+  <iframe id="pane-admin" role="tabpanel" aria-labelledby="tab-admin" title="لوحة التحكم" allow="clipboard-write; web-share; fullscreen" hidden></iframe>
+</main>
+<script>
+(function(){
+  var PAGES = {store:"store.html", admin:"admin.html"};
+  var NAMES = {store:"المتجر", admin:"لوحة التحكم"};
+  var KEY = "fahfaha_app_tab";
+  var current = null;
+  var adminUsed = false;
+
+  function frame(p){ return document.getElementById("pane-" + p); }
+  function tab(p){ return document.getElementById("tab-" + p); }
+  function other(p){ return p === "store" ? "admin" : "store"; }
+  function remember(p){ try{ window.localStorage.setItem(KEY, p); }catch(e){} }
+  function recall(){ try{ return window.localStorage.getItem(KEY); }catch(e){ return null; } }
+  function loaded(p){ return !!frame(p).getAttribute("src"); }
+  function load(p, hash){ frame(p).setAttribute("src", PAGES[p] + (hash || "")); }
+
+  function show(p, hash){
+    if(!PAGES[p]) p = "store";
+    if(p === "store" && adminUsed && loaded("store") && !hash){
+      /* أعِد تحميل المتجر بعد التعديل في لوحة التحكم حتى تظهر آخر التغييرات */
+      try{ frame("store").contentWindow.location.reload(); }catch(e){ load("store"); }
+      adminUsed = false;
+    }
+    if(!loaded(p) || hash) load(p, hash);
+    if(p === "admin") adminUsed = true;
+    frame(p).hidden = false;
+    frame(other(p)).hidden = true;
+    tab(p).setAttribute("aria-selected", "true");
+    tab(p).removeAttribute("tabindex");
+    tab(other(p)).setAttribute("aria-selected", "false");
+    tab(other(p)).setAttribute("tabindex", "-1");
+    document.title = "فحفحه — " + NAMES[p];
+    current = p;
+    remember(p);
+    if(window.history && window.history.replaceState){
+      try{ window.history.replaceState(null, "", "#" + p); }catch(e){}
+    }
+  }
+
+  /* الروابط داخل الصفحتين: رابط المتجر من لوحة التحكم يفتح تبويب المتجر بدل أن يغيّر صفحة اللوحة */
+  function paneOf(url){
+    if(url.origin !== window.location.origin) return null;
+    if(/\/store\.html$/i.test(url.pathname)) return "store";
+    if(/\/admin\.html$/i.test(url.pathname)) return "admin";
+    return null;
+  }
+  function watch(p){
+    var f = frame(p);
+    f.addEventListener("load", function(){
+      var win, doc;
+      try{ win = f.contentWindow; doc = f.contentDocument; }catch(e){ return; }
+      if(!win || !doc) return;
+      /* إن انتقلت الصفحة بنفسها إلى القسم الآخر، أعدها وانقل التبويب */
+      var here = paneOf(new URL(win.location.href));
+      if(here && here !== p){
+        var h = win.location.hash;
+        load(p);
+        show(here, h);
+        return;
+      }
+      doc.addEventListener("click", function(ev){
+        if(ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+        var a = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
+        if(!a || (a.target && a.target !== "_self")) return;
+        var url;
+        try{ url = new URL(a.href); }catch(e){ return; }
+        var dest = paneOf(url);
+        if(!dest || dest === p) return;
+        ev.preventDefault();
+        show(dest, url.hash);
+      }, true);
+    });
+  }
+
+  function onKey(ev){
+    var keys = {ArrowLeft:1, ArrowRight:1, Home:1, End:1};
+    if(!keys[ev.key]) return;
+    ev.preventDefault();
+    var next = (ev.key === "Home") ? "store" : (ev.key === "End") ? "admin" : other(current);
+    show(next);
+    tab(next).focus();
+  }
+
+  watch("store");
+  watch("admin");
+  tab("store").addEventListener("click", function(){ show("store"); });
+  tab("admin").addEventListener("click", function(){ show("admin"); });
+  tab("store").addEventListener("keydown", onKey);
+  tab("admin").addEventListener("keydown", onKey);
+  document.getElementById("reloadBtn").addEventListener("click", function(){
+    try{ frame(current).contentWindow.location.reload(); }catch(e){ load(current); }
+  });
+
+  /* اللغة العربية افتراضيًا في تطبيق المالكة، حتى لا تظهر نافذة اختيار اللغة في القسمين معًا (تبقى قابلة للتغيير من زر اللغة) */
+  try{ if(!window.localStorage.getItem("auras_lang_v1")) window.localStorage.setItem("auras_lang_v1", "ar"); }catch(e){}
+
+  var start = (window.location.hash || "").replace("#", "");
+  show(PAGES[start] ? start : (PAGES[recall()] ? recall() : "store"));
+  window.addEventListener("hashchange", function(){
+    var h = (window.location.hash || "").replace("#", "");
+    if(PAGES[h] && h !== current) show(h);
+  });
+  /* حمّل القسم الآخر في الخلفية ليكون التنقل بين التبويبين فوريًا */
+  window.setTimeout(function(){ if(!loaded(other(current))) load(other(current)); }, 1500);
+
+  /* زر التثبيت يظهر فقط حين يسمح المتصفح بتثبيت التطبيق */
+  var deferred = null;
+  var installBtn = document.getElementById("installBtn");
+  window.addEventListener("beforeinstallprompt", function(ev){
+    ev.preventDefault();
+    deferred = ev;
+    installBtn.hidden = false;
+  });
+  installBtn.addEventListener("click", function(){
+    if(!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.then(function(){ deferred = null; installBtn.hidden = true; }, function(){});
+  });
+  window.addEventListener("appinstalled", function(){ installBtn.hidden = true; });
+
+  if(/^https?:$/.test(window.location.protocol) && "serviceWorker" in navigator){
+    window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js")["catch"](function(){}); });
+  }
+})();
+</script>
+</body>
+</html>

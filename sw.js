@@ -1,6 +1,6 @@
 /* Service worker: app shell offline + latest store-data.json */
-var CACHE = "store-shell-1796185653645";
-var SHELL = ["./store.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
+var CACHE = "store-shell-1796219073504";
+var SHELL = ["./store.html", "./app.html", "./manifest.webmanifest", "./app.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 self.addEventListener("install", function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(SHELL); })["catch"](function(){}));
   self.skipWaiting();
@@ -22,7 +22,7 @@ self.addEventListener("fetch", function(e){
       if(res && res.ok){ var copy = res.clone(); caches.open(CACHE).then(function(c){ c.put(key, copy); }); }
       return res;
     })["catch"](function(){
-      return caches.match(key).then(function(r){ return r || caches.match("./store.html"); });
+      return caches.match(key).then(function(r){ return r || caches.match(/\/app\.html$/.test(url.pathname) ? "./app.html" : "./store.html"); });
     }));
     return;
   }
